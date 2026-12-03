@@ -2828,7 +2828,12 @@ class StructuredContentTestServer(FakeMCPServer):
         ),
         # Scenario 5: use_structured_content=True, structured content available, empty text content
         # Should return structured content
-        (True, [], {"message": "only structured"}, '{"message": "only structured"}'),
+        (
+            True,
+            [],
+            {"城市": "東京", "unpaired_surrogate": "\ud800"},
+            '{"城市": "東京", "unpaired_surrogate": "\\ud800"}',
+        ),
         # Scenario 6: use_structured_content=False, multiple text content items
         # Should return JSON array of text content
         (

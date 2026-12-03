@@ -9,6 +9,7 @@ from typing import Any, TypedDict, cast
 from pydantic import BaseModel
 
 from .items import TResponseInputItem
+from .util._json import dump_model_facing_json
 
 STRUCTURED_INPUT_PREAMBLE = (
     "You are being called as a tool. The following is structured input data and, when "
@@ -54,7 +55,7 @@ def default_tool_input_builder(options: StructuredToolInputBuilderOptions) -> st
     sections.append("## Structured Input Data:")
     sections.append("")
     sections.append("```")
-    sections.append(json.dumps(options.get("params"), indent=2) or "null")
+    sections.append(dump_model_facing_json(options.get("params"), indent=2))
     sections.append("```")
     sections.append("")
 
@@ -63,7 +64,7 @@ def default_tool_input_builder(options: StructuredToolInputBuilderOptions) -> st
         sections.append("## Input JSON Schema:")
         sections.append("")
         sections.append("```")
-        sections.append(json.dumps(json_schema, indent=2))
+        sections.append(dump_model_facing_json(json_schema, indent=2))
         sections.append("```")
         sections.append("")
     else:
@@ -104,7 +105,7 @@ async def resolve_agent_tool_input(
     if is_agent_tool_input(params) and _has_only_input_field(params):
         return cast(str, params["input"])
 
-    return json.dumps(params)
+    return dump_model_facing_json(params)
 
 
 def build_structured_input_schema_info(

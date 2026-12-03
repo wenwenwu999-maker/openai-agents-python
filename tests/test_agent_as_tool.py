@@ -1237,7 +1237,7 @@ async def test_agent_as_tool_structured_input_sets_tool_input(
     monkeypatch.setattr(Runner, "run", classmethod(fake_run))
 
     run_context = RunContextWrapper({"locale": "en-US"})
-    args = {"text": "hola", "source": "es", "target": "en"}
+    args = {"text": "你好，世界", "source": "zh", "target": "en"}
     tool_context = ToolContext(
         context=run_context.context,
         usage=run_context.usage,
@@ -1250,6 +1250,7 @@ async def test_agent_as_tool_structured_input_sets_tool_input(
 
     called_input = captured["input"]
     assert isinstance(called_input, str)
+    assert '"text": "你好，世界"' in called_input
     assert json.loads(called_input) == args
 
     nested_context = captured["context"]
@@ -1396,7 +1397,7 @@ async def test_agent_as_tool_includes_schema_summary_with_descriptions(
 
     monkeypatch.setattr(Runner, "run", classmethod(fake_run))
 
-    args = {"text": "hola", "target": "en"}
+    args = {"text": "翻訳する", "target": "en"}
     tool_context = ToolContext(
         context=None,
         tool_name="summarize_schema",
@@ -1413,7 +1414,7 @@ async def test_agent_as_tool_includes_schema_summary_with_descriptions(
     assert "Text to translate" in called_input
     assert "target (string, required)" in called_input
     assert "Target language" in called_input
-    assert '"text": "hola"' in called_input
+    assert '"text": "翻訳する"' in called_input
     assert '"target": "en"' in called_input
 
 
@@ -1572,7 +1573,7 @@ async def test_agent_as_tool_includes_json_schema_when_requested(
     """include_input_schema should embed the full JSON schema."""
 
     class TranslationInput(BaseModel):
-        text: str = Field(description="Text to translate")
+        text: str = Field(description="要翻译的文本")
         target: str = Field(description="Target language")
 
     agent = Agent(name="schema_agent")
@@ -1607,7 +1608,7 @@ async def test_agent_as_tool_includes_json_schema_when_requested(
 
     monkeypatch.setattr(Runner, "run", classmethod(fake_run))
 
-    args = {"text": "hola", "target": "en"}
+    args = {"text": "こんにちは", "target": "en"}
     tool_context = ToolContext(
         context=None,
         tool_name="schema_tool",
@@ -1621,7 +1622,8 @@ async def test_agent_as_tool_includes_json_schema_when_requested(
     assert isinstance(called_input, str)
     assert "Input JSON Schema:" in called_input
     assert '"properties"' in called_input
-    assert '"text"' in called_input
+    assert '"description": "要翻译的文本"' in called_input
+    assert '"text": "こんにちは"' in called_input
     assert '"target"' in called_input
 
 

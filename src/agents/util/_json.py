@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from collections.abc import Iterable, Mapping
 from typing import Any, Literal
 
@@ -12,6 +13,13 @@ from ..tracing import SpanError
 from ._error_tracing import attach_error_to_current_span
 
 T = TypeVar("T")
+
+
+def dump_model_facing_json(value: Any, *, indent: int | None = None) -> str:
+    """Serialize JSON with readable Unicode while keeping it safe to encode as UTF-8."""
+    text = json.dumps(value, ensure_ascii=False, indent=indent)
+    # Python strings can contain lone surrogates, which must stay escaped on the wire.
+    return text.encode("utf-8", errors="backslashreplace").decode("utf-8")
 
 
 def validate_json(
